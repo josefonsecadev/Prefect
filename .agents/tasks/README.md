@@ -4,6 +4,11 @@ Controle versionado do que precisa ser feito e do contexto necessário para conc
 cada demanda. Cada tarefa fica em `TASK-NNNN-titulo-curto.md`, criada a partir do
 [modelo](TEMPLATE.md). O arquivo da tarefa é a fonte de verdade; esta tabela é o índice.
 
+Para retomar uma demanda, use `rg -n 'TASK-0025' .agents/tasks/README.md` com o
+ID desejado ou busque por assunto com `rg -in`. Abra o arquivo indicado e siga
+apenas os links das dependências necessárias. Demandas independentes recebem
+IDs e arquivos próprios, mesmo quando surgem na mesma conversa.
+
 ## Índice
 
 | ID | Tarefa | Categoria | Tipo | Prioridade | Status | Próxima etapa |
@@ -34,6 +39,7 @@ cada demanda. Cada tarefa fica em `TASK-NNNN-titulo-curto.md`, criada a partir d
 | [TASK-0024](TASK-0024-simplificar-inicializacao.md) | Separar instalação e operação | infraestrutura | melhoria | P2 | concluida | Operação contínua; instalação nova não reproduzida |
 | [TASK-0025](TASK-0025-nessie-clickhouse.md) | Trocar Polaris/Trino por Nessie/ClickHouse | infraestrutura | melhoria | P1 | bloqueada | Resolver leitura de tabelas por nome no ClickHouse para o usuário analista |
 | [TASK-0026](TASK-0026-tutorial-criar-flow.md) | Documentar criação de um flow novo | documentacao | melhoria | P2 | concluida | Nenhuma |
+| [TASK-0037](TASK-0037-leitura-seletiva-tasks.md) | Manter um arquivo por task e reduzir a leitura de contexto | agentes | melhoria | P2 | concluida | Nenhuma |
 
 Demandas registradas a partir das solicitações do usuário; classificação secundária no arquivo de cada tarefa.
 

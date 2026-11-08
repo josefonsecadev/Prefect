@@ -5,12 +5,15 @@ description: Registrar, priorizar, dividir e retomar alterações do projeto em 
 
 # Gestão de tasks
 
-1. Consulte o índice `.agents/tasks/README.md` e somente registros relacionados.
+1. Busque por ID ou assunto com `rg` em `.agents/tasks/README.md`. Abra somente
+   o registro correspondente e as dependências necessárias para a etapa atual.
    Perguntas informativas e entrega Git sem alteração de escopo não criam task.
 2. Antes de alterar, reutilize task pertinente ou atribua próximo TASK-NNNN livre,
    conferindo arquivos/índice. Baseie-se no TEMPLATE.md proporcionalmente: origem,
    objetivo, categoria/tipo/prioridade, escopo, dependências, aceite e próximo passo.
-   Não transformar sugestões em implementação autorizada.
+   Cada demanda independente recebe arquivo e ID próprios. Vincule os
+   desdobramentos por ID e link, mantendo etapas e histórico no arquivo da
+   demanda correspondente. Não transformar sugestões em implementação autorizada.
 3. Etapas até cinco arquivos e 5.000 tokens estimados, incluindo controle; dividir
    somente quando necessário. Estimativa é teto de planejamento, não meta de uso.
    Task simples pode ter uma etapa curta; não duplicar plano em vários documentos.

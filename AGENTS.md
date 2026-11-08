@@ -14,8 +14,9 @@ Instruções explícitas do usuário prevalecem sobre os guias locais.
 - Reutilize conteúdo já lido no chat; releia apenas se mudou, foi compactado sem
   detalhe suficiente ou surgiu uma dúvida concreta. Use `rg` e trechos delimitados;
   amplie a leitura para compreender contratos/usos antes de editar com segurança.
-- Consulte backlog `.agents/tasks/README.md` e somente as tasks relacionadas.
-  Perguntas informativas e operações Git de entrega não exigem nova task.
+- Localize a demanda com `rg` no índice `.agents/tasks/README.md` e leia somente
+  o arquivo correspondente e as dependências necessárias. Mantenha uma demanda
+  por arquivo. Perguntas informativas e operações Git de entrega não exigem nova task.
 
 ## Fluxo econômico
 
