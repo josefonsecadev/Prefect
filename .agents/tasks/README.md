@@ -39,15 +39,31 @@ IDs e arquivos próprios, mesmo quando surgem na mesma conversa.
 | [TASK-0024](TASK-0024-simplificar-inicializacao.md) | Separar instalação e operação | infraestrutura | melhoria | P2 | concluida | Operação contínua; instalação nova não reproduzida |
 | [TASK-0025](TASK-0025-nessie-clickhouse.md) | Trocar Polaris/Trino por Nessie/ClickHouse | infraestrutura | melhoria | P1 | bloqueada | Resolver leitura de tabelas por nome no ClickHouse para o usuário analista |
 | [TASK-0026](TASK-0026-tutorial-criar-flow.md) | Documentar criação de um flow novo | documentacao | melhoria | P2 | concluida | Nenhuma |
+| [TASK-0027](TASK-0027-modelagem-ouro.md) | Definir modelo e relações das tabelas Ouro | dados | investigacao | P1 | backlog | Mapear flows existentes, granularidade, chaves e consultas analíticas desejadas |
+| [TASK-0028](TASK-0028-validar-consultas-sql-usuarios.md) | Validar consultas SQL com usuários consumidores | dados | investigacao | P1 | backlog | Preparar consultas candidatas após confirmar o acesso SQL por nome no ClickHouse |
+| [TASK-0029](TASK-0029-perfil-sql-minimo.md) | Definir perfil mínimo para consultas SQL | seguranca | investigacao | P1 | backlog | Levantar permissões ClickHouse e validar consultas de leitura com perfil restrito |
+| [TASK-0030](TASK-0030-qualidade-flows.md) | Melhorar qualidade e reduzir complexidade dos flows | pipelines | melhoria | P1 | backlog | Mapear responsabilidades compartilhadas e duplicações antes de refatorar |
+| [TASK-0031](TASK-0031-organizacao-docker.md) | Avaliar organização do Dockerfile e Compose | docker | investigacao | P2 | backlog | Comparar organização atual com necessidades de operação e decidir se vale separar arquivos |
+| [TASK-0032](TASK-0032-estrutura-repositorio.md) | Simplificar estrutura de diretórios do projeto | agentes | investigacao | P2 | backlog | Mapear agrupamentos, convenções e arquivos sem responsabilidade clara |
+| [TASK-0033](TASK-0033-limites-prefect-flows.md) | Padronizar limites entre flows, tasks e lógica de domínio | pipelines | melhoria | P1 | backlog | Definir convenção e aplicá-la primeiro a um flow representativo |
+| [TASK-0034](TASK-0034-separar-responsabilidades-pipeline.md) | Reduzir responsabilidades da classe Pipeline | dados | melhoria | P1 | backlog | Mapear chamadas e contratos dos métodos antes de separar responsabilidades |
+| [TASK-0035](TASK-0035-memoria-flow-despesas.md) | Reduzir pico de memória na ingestão de Despesas | pipelines | melhoria | P2 | backlog | Medir caminho ZIP/CSV e escolher leitura incremental compatível com o contrato |
+| [TASK-0036](TASK-0036-reprodutibilidade-dockerfile.md) | Tornar build da imagem Prefect reproduzível e enxuto | docker | melhoria | P2 | backlog | Fixar instalação do Poetry e revisar dependências de build/runtime |
 | [TASK-0037](TASK-0037-leitura-seletiva-tasks.md) | Manter um arquivo por task e reduzir a leitura de contexto | agentes | melhoria | P2 | concluida | Nenhuma |
+| [TASK-0038](TASK-0038-ci-github-actions.md) | Configurar CI no GitHub Actions | infraestrutura | criacao | P2 | pronta | Definir checks existentes e gatilhos |
+| [TASK-0039](TASK-0039-publicar-imagem-prefect.md) | Publicar imagem versionada do Prefect | infraestrutura | criacao | P2 | backlog | Definir registro e política de tags após o CI |
+| [TASK-0040](TASK-0040-deploy-vps.md) | Configurar deploy e rollback na VPS | infraestrutura | criacao | P2 | backlog | Definir acesso, volumes e capacidade da VPS |
+| [TASK-0041](TASK-0041-coleta-telemetria-recursos.md) | Coletar CPU e RAM por serviço | observabilidade | criacao | P2 | pronta | Definir fonte, intervalo e orçamento da coleta |
+| [TASK-0042](TASK-0042-historico-telemetria-recursos.md) | Visualizar histórico de CPU e RAM | observabilidade | criacao | P2 | backlog | Definir retenção e visualização após a coleta |
 
 Demandas registradas a partir das solicitações do usuário; classificação secundária no arquivo de cada tarefa.
 
 Arquitetura alvo atual: **Prefect + DuckDB + RustFS + Iceberg/Nessie + ClickHouse**.
 As tasks 0003 a 0009 registram decisões e implementações históricas de Polaris/Trino;
 foram substituídas pela TASK-0025. O flow Iceberg publica com Nessie, mas a leitura
-via `DataLakeCatalog` ClickHouse/RustFS permanece bloqueada por incompatibilidade
-confirmada no ClickHouse 26.8.36.3. Containers antigos foram parados, volumes mantidos.
+de tabelas Iceberg no ClickHouse depende de compatibilidade e configuração do próprio
+ClickHouse. O projeto não considera a leitura direta dos arquivos uma entrega sua.
+Containers antigos foram parados, volumes mantidos.
 
 ## Classificação
 

@@ -62,3 +62,25 @@ segue falhando com HTTP 403 e `analista` não pode executar a table function em
 Os containers antigos Polaris/PostgreSQL/Trino e bootstraps foram removidos; os
 volumes `polaris-db-data` e `rustfs-data` continuam intactos. Nenhum `down -v` foi
 executado. Arquivos versionados e referências operacionais obsoletas foram removidos.
+
+## Escopo atualizado — 2026-11-07
+
+A capacidade de leitura de arquivos Iceberg é responsabilidade do ClickHouse e não
+é considerada problema a resolver pelo projeto. O projeto deve configurar e oferecer
+as tabelas/catálogo e o acesso SQL conforme as capacidades suportadas pelo serviço.
+Não usar leitura direta via `icebergS3()` como critério de aceite ou solução de consumo.
+
+O aceite remanescente desta tarefa é verificar que o ClickHouse expõe as tabelas e
+que consumidores conseguem consultá-las pelo catálogo SQL acordado, com identidade
+restrita. Os desdobramentos têm registros próprios:
+
+- [TASK-0027 — Modelo e relações Ouro](TASK-0027-modelagem-ouro.md)
+- [TASK-0028 — Consultas SQL com usuários](TASK-0028-validar-consultas-sql-usuarios.md)
+- [TASK-0029 — Perfil SQL mínimo](TASK-0029-perfil-sql-minimo.md)
+
+Leitura por nome via catálogo permanece pendência observada,
+mas diagnóstico de internals do ClickHouse fica fora do escopo do projeto.
+
+| Data | Evento, decisão ou mudança de escopo | Evidência/motivo |
+|---|---|---|
+| 2026-11-07 | Ajustado limite de responsabilidade ClickHouse | Usuário esclareceu que leitura direta é responsabilidade do ClickHouse |
