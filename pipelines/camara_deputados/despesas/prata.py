@@ -20,7 +20,7 @@ class PipePrata(Pipeline):
     """
     Classe da pipeline de despesas na camada prata,
 
-    Responsável pela descompactação e publicação em uma tabela Iceberg.
+    Responsável pela descompactação e publicação em arquivos Parquet.
     """
 
     def __init__(self):
@@ -37,13 +37,13 @@ class PipePrata(Pipeline):
     )
     def execute(self, year: int | None = None):
         resolved_year = resolve_year(year)
-        self.log.info("[PRATA] INICIANDO PUBLICAÇÃO %s DE %s", self.storage_format, resolved_year)
+        self.log.info("[PRATA] INICIANDO PUBLICAÇÃO PARQUET DE %s", resolved_year)
 
         despesa_bytes = self._read_bronze(resolved_year)
 
         self._transform_table("despesas", despesa_bytes, resolved_year)
 
-        snapshot = self._save_iceberg(
+        resultado = self._save_table(
             tabela_origem="despesas",
             tabela_destino="despesas",
             schema=Info.SCHEMA_PRATA,
@@ -51,8 +51,8 @@ class PipePrata(Pipeline):
             replace_by={"numAno": str(resolved_year)}
         )
 
-        self.log.info("[PRATA] PUBLICAÇÃO CONFIRMADA: %s", snapshot)
-        return snapshot
+        self.log.info("[PRATA] PUBLICAÇÃO CONFIRMADA: %s", resultado)
+        return resultado
 
     @task(cache_policy=NO_CACHE)
     def _read_bronze(self, year: int) -> BytesIO:

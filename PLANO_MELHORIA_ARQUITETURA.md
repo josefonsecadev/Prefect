@@ -1,5 +1,11 @@
 # Plano de melhoria da arquitetura
 
+> **Histórico supersedido.** As propostas abaixo foram escritas para uma arquitetura
+> anterior e não são contratos atuais. A arquitetura vigente é Prefect + DuckDB +
+> RustFS com publicação direta em Parquet, conforme `.agents/knowledge/planning.md`
+> e TASK-0043. Não implementar recomendações de Iceberg, catálogos ou engines SQL
+> deste documento sem uma nova decisão explícita.
+
 Este plano contém somente problemas arquiteturais identificados, o impacto de mantê-los e a arquitetura que deve substituí-los. Regras e implementações específicas de datasets não fazem parte deste documento.
 
 ## 1. Publicação da Bronze sem contrato transacional

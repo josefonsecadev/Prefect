@@ -7,20 +7,18 @@ from typing import Iterator
 
 import duckdb
 from minio import Minio
-import requests
 from urllib3 import PoolManager, Timeout
 from urllib3.util.retry import Retry
 
-from .config import Config, ConfigError
+from .config import Config
 
 
 class Conexoes(Config):
-    """Clientes S3 e Iceberg REST compartilhando configuração explícita."""
+    """Clientes S3 e DuckDB com configuração explícita."""
 
     def __init__(self):
         super().__init__()
         self.duckdb_conn = self._duckdb()
-        self._iceberg_attached = False
 
     @contextmanager
     def _s3(self) -> Iterator[Minio]:
@@ -43,10 +41,8 @@ class Conexoes(Config):
         Path(self.duckdb_temp_directory).mkdir(parents=True, exist_ok=True)
         con.execute("SET temp_directory = ?", [self.duckdb_temp_directory])
         con.execute("SET preserve_insertion_order = false")
-        extensions = ("httpfs", "iceberg") if self.storage_format == "iceberg" else ("httpfs",)
-        for extension in extensions:
-            con.execute(f"INSTALL {extension}")
-            con.execute(f"LOAD {extension}")
+        con.execute("INSTALL httpfs")
+        con.execute("LOAD httpfs")
         # Literais escapados; nunca registrar comandos contendo credenciais.
         settings = {
             "s3_endpoint": self.s3_endpoint,
@@ -69,19 +65,3 @@ class Conexoes(Config):
     @staticmethod
     def _sql_literal(value: str) -> str:
         return "'" + value.replace("'", "''") + "'"
-
-    def _attach_iceberg_catalog(self) -> str:
-        if self.storage_format != "iceberg":
-            raise ConfigError("Operação exclusiva de catálogo exige PIPELINE_STORAGE_FORMAT=iceberg")
-        if not self._iceberg_attached:
-            catalog = self._sql_identifier(self.iceberg_catalog_name)
-            endpoint = self._sql_literal(self.iceberg_catalog_endpoint)
-            warehouse = self._sql_literal(self.iceberg_warehouse)
-            self.duckdb_conn.execute(
-                f"ATTACH {warehouse} AS {catalog} "
-                f"(TYPE iceberg, ENDPOINT {endpoint}, "
-                "AUTHORIZATION_TYPE 'none', "
-                "ACCESS_DELEGATION_MODE 'none', SUPPORT_NESTED_NAMESPACES true)"
-            )
-            self._iceberg_attached = True
-        return self.iceberg_catalog_name

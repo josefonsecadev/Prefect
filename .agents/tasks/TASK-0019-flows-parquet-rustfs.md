@@ -1,5 +1,10 @@
 # TASK-0019 — Executar flows de dados com Parquet direto no RustFS
 
+> O contrato de storage desta tarefa foi supersedido pela TASK-0043, que tornou
+> Parquet o formato exclusivo e removeu dependências de catálogo. As falhas reais
+> de fonte e regra de dados documentadas abaixo continuam relevantes para validar
+> os flows completos.
+
 ## Identificação
 - Status: bloqueada
 - Categoria: pipelines

@@ -11,7 +11,7 @@ except ImportError:  # pragma: no cover
 
 
 class PipePrata(Pipeline):
-    """Consolida uma legislatura em uma partição da tabela Iceberg."""
+    """Consolida uma legislatura em um arquivo Parquet particionado."""
 
     def __init__(self):
         super().__init__(Info.PROJECT_NAME, Info.PIPELINE_NAME, "prata")
@@ -25,9 +25,9 @@ class PipePrata(Pipeline):
         self.log.info(
             "[PRATA] INICIANDO CONSOLIDAÇÃO DA LEGISLATURA %s", id_legislatura
         )
-        snapshot = self._consolidar_legislatura(id_legislatura)
-        self.log.info("[PRATA] SNAPSHOT ICEBERG PUBLICADO: %s", snapshot)
-        return snapshot
+        resultado = self._consolidar_legislatura(id_legislatura)
+        self.log.info("[PRATA] PARQUET PUBLICADO: %s", resultado)
+        return resultado
 
     @task(name="consolidar_legislatura")
     def _consolidar_legislatura(self, id_legislatura: int) -> dict:
@@ -50,7 +50,7 @@ class PipePrata(Pipeline):
                 f"esperada={id_legislatura}, recebidas={sorted(ids_recebidos)}"
             )
 
-        return self._save_iceberg(
+        return self._save_table(
             tabela_origem="deputados",
             tabela_destino="deputados",
             schema=Info.SCHEMA_PRATA,

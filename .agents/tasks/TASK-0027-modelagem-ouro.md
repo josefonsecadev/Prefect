@@ -2,7 +2,7 @@
 
 ## Identificação
 
-- Status: backlog
+- Status: cancelada
 - Categoria: dados
 - Tipo: investigacao
 - Etiquetas: [iceberg, duckdb, ouro, camara-deputados]
@@ -12,6 +12,11 @@
 - Criada em: 2026-11-07
 - Atualizada em: 2026-11-07
 - Dependências: nenhuma
+
+## Encerramento
+
+Cancelada em 2026-12-26 após a remoção do objetivo de consumo SQL por catálogo,
+conforme TASK-0042. Reavaliar se surgir novo consumidor.
 
 ## Objetivo e contexto
 

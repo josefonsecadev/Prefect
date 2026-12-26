@@ -2,7 +2,7 @@
 
 ## Identificação
 
-- Status: backlog
+- Status: cancelada
 - Categoria: seguranca
 - Tipo: investigacao
 - Etiquetas: [clickhouse, sql, seguranca]
@@ -12,6 +12,10 @@
 - Criada em: 2026-11-07
 - Atualizada em: 2026-11-07
 - Dependências: TASK-0028
+
+## Encerramento
+
+Cancelada em 2026-12-26 após a remoção do serviço SQL da arquitetura, conforme TASK-0042.
 
 ## Objetivo e contexto
 

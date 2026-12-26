@@ -1,6 +1,6 @@
 # TASK-0025 — Trocar Polaris/Trino por Nessie/ClickHouse
 
-- Status: bloqueada
+- Status: cancelada
 - Categoria: infraestrutura
 - Tipo: melhoria
 - Prioridade: P1
@@ -84,3 +84,4 @@ mas diagnóstico de internals do ClickHouse fica fora do escopo do projeto.
 | Data | Evento, decisão ou mudança de escopo | Evidência/motivo |
 |---|---|---|
 | 2026-11-07 | Ajustado limite de responsabilidade ClickHouse | Usuário esclareceu que leitura direta é responsabilidade do ClickHouse |
+| 2026-12-26 | Decisão supersedida | Usuário definiu manter apenas Prefect, RustFS e DuckDB; implementação registrada na TASK-0043 |

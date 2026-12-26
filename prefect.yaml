@@ -35,13 +35,3 @@ deployments:
     parameters: {}
     tags:
       - camara_deputados
-
-  - name: manutencao_iceberg_particionamento
-    entrypoint: pipelines/manutencao/iceberg_particionamento/orquestrador.py:executar_reparticionamento_iceberg
-    work_pool:
-      name: local
-    schedule: null
-    parameters: {}
-    tags:
-      - manutencao
-      - iceberg

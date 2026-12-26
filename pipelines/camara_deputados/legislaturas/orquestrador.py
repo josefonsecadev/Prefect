@@ -14,8 +14,8 @@ except ImportError:  # pragma: no cover
 )
 def executar_pipeline_legislaturas() -> dict:
     quantidade = PipeBronze().execute()
-    snapshot = PipePrata().execute()
-    return {"quantidade_bronze": quantidade, "snapshot_prata": snapshot}
+    resultado = PipePrata().execute()
+    return {"quantidade_bronze": quantidade, "prata": resultado}
 
 
 if __name__ == "__main__":

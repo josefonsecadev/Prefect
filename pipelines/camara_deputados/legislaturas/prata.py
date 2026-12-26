@@ -19,14 +19,14 @@ class PipePrata(Pipeline):
 
     @flow(
         name="camara_legislaturas_prata",
-        description="Publica o Parquet Bronze em uma tabela Iceberg sem regra de negócio.",
+        description="Publica o Parquet Bronze em Parquet na camada Prata sem regra de negócio.",
         log_prints=True,
     )
     def execute(self) -> dict:
         self.log.info("[PRATA] INICIANDO PUBLICAÇÃO DAS LEGISLATURAS")
-        snapshot = self._publicar_legislaturas()
-        self.log.info("[PRATA] SNAPSHOT ICEBERG PUBLICADO: %s", snapshot)
-        return snapshot
+        resultado = self._publicar_legislaturas()
+        self.log.info("[PRATA] PARQUET PUBLICADO: %s", resultado)
+        return resultado
 
     @task(name="publicar_legislaturas", cache_policy=NO_CACHE)
     def _publicar_legislaturas(self) -> dict:
@@ -36,7 +36,7 @@ class PipePrata(Pipeline):
             schema=Info.SCHEMA,
             camada="bronze",
         )
-        return self._save_iceberg(
+        return self._save_table(
             tabela_origem=Info.PIPELINE_NAME,
             tabela_destino=Info.PIPELINE_NAME,
             schema=Info.SCHEMA,

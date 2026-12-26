@@ -1,15 +1,11 @@
 # A Arquitetura
-Decisão de operação (2026-11-05, TASK-0024): provisionamento de buckets, catálogo e
-permissões é uma ação explícita de instalação. Subir serviços não deve executar o
-provisionador da aplicação. Configurações de infraestrutura ficam em infra; segredos
-locais são fixos em .env ignorado.
+Decisão atual (2026-12-26, TASK-0043): manter Prefect para orquestração, DuckDB
+para leitura e transformação e RustFS como armazenamento S3. Prata e Ouro são
+publicadas diretamente como arquivos Parquet. Nessie, Iceberg e ClickHouse foram
+retirados do contrato operacional. Objetos e volumes preexistentes são preservados,
+sem migração implícita ou remoção destrutiva.
 
-Decisão de arquitetura (2026-11-05, TASK-0025): manter RustFS, Iceberg, DuckDB e
-Prefect; substituir Polaris/PostgreSQL por Project Nessie como catálogo Iceberg REST
-e Trino por ClickHouse como endpoint SQL. A validação da integração Nessie/S3 e do
-catálogo Iceberg no ClickHouse é critério de aceite desta task.
 
-Fonte de verdade para planejar a arquitetura do projeto e definir os contratos que serão entregues para execução.
 
 ## O que é o projeto
 
@@ -23,90 +19,29 @@ O planejamento é responsável por decidir como cada demanda se integra a essa p
 |---|---|
 | Prefect Server | API, interface web, agendamentos e estado das execuções |
 | Prefect Worker | Execução dos flows e tasks |
-| DuckDB | Leitura, transformação e publicação dos dados |
-| RustFS | Armazenamento S3 dos arquivos brutos e das tabelas Iceberg |
-| Apache Iceberg | Formato de tabela, schema, partições, snapshots e transações |
-| Project Nessie | Catálogo REST Iceberg com persistência local RocksDB |
-| ClickHouse | Endpoint SQL para consultar tabelas Iceberg |
-
-O catálogo Nessie não recebe regras de negócio dos pipelines. ClickHouse lê Iceberg
-diretamente por `icebergS3()` quando recebe o path da tabela. No perfil atual, a
-função exige um usuário SQL administrativo porque o usuário `analista` usa
-`readonly=1`; a chave S3 do serviço ClickHouse, por sua vez, é somente leitura e
-limitada ao warehouse. A função direta não descobre tabelas via Nessie. A integração
-de consumo por nome segue bloqueada; consulte TASK-0025 antes de considerar o acesso
-SQL para analistas pronto.
-
-Decisão de credenciais (TASK-0025): por solicitação do usuário, Prefect/DuckDB usam
-as credenciais administrativas do RustFS para leitura e escrita dos flows. ClickHouse
-recebe identidade IAM separada, somente leitura e limitada ao prefixo `iceberg/nessie-warehouse/`.
-Segredos ficam no `.env`; a política IAM é versionada sem credenciais.
+| DuckDB | Leitura e transformação dos dados |
+| RustFS | Armazenamento S3 dos dados brutos e arquivos Parquet |
+| Parquet | Formato de publicação e leitura entre camadas |
 
 ## Arquitetura de dados
 
-### Validação incremental aprovada em 2026-11-04: Parquet direto no RustFS
+A arquitetura usa Bronze, Prata e Ouro conforme a necessidade do domínio. Bronze
+preserva o dado recebido. DuckDB transforma e valida os dados. Prata e Ouro são
+publicadas diretamente no RustFS como Parquet. Caminho padrão:
+`<camada>/<projeto>/<pipeline>/<tabela>/<coluna>=<recorte>/data.parquet`, sem
+recorte quando a tabela é integral. A escrita substitui somente a chave lógica
+solicitada e valida schema, contagem e leitura de volta do objeto remoto.
 
-Por solicitação do usuário, TASK-0019 entrega execução dos flows de dados sem
-catálogo/Trino nesta fase. Modo explícito `PIPELINE_STORAGE_FORMAT=parquet` publica
-Prata/Ouro tipadas como arquivos Parquet no RustFS, mantendo o modo `iceberg`
-existente como default. Bronze mantém o formato recebido/contrato já implementado.
-Leituras entre flows usam esses arquivos no mesmo modo. Caminho:
-`<camada>/<projeto>/<pipeline>/<tabela>/<coluna>=<recorte>/data.parquet`, sem recorte
-quando tabela integral. Escrita serial e substituição de uma chave por recorte,
-sem remoção antecipada; validar Parquet/schema/contagem e readback remoto.
-Não há garantia transacional multiobjeto, catálogo ou snapshots neste modo.
-Legislaturas e deputados: Bronze/Prata; despesas: Bronze/Prata/Ouro. Manutenção
-Iceberg permanece fora desta validação. Esta entrega não conclui aceites Iceberg,
-permissões SQL ou Trino e não substitui a arquitetura alvo abaixo.
+Parquet direto não oferece catálogo, snapshots ou transação multiobjeto. A
+substituição de arquivo é limitada ao recorte processado. Não apagar ou migrar
+objetos Iceberg preexistentes automaticamente. As regras de negócio de cada flow
+permanecem no pipeline correspondente.
 
-### Decisão histórica, substituída pela TASK-0025: RustFS, Polaris e Trino
+## Decisões históricas
 
-Em 2026-11-03, o usuário escolheu RustFS como armazenamento, Apache Polaris como
-catálogo e Trino como engine SQL de acesso à Ouro. Essa decisão foi substituída em
-2026-11-05 pelo uso de Nessie e ClickHouse. O ambiente será provisionado
-do zero quanto a dados, catálogos, registros de tabelas, usuários e volumes novos.
-Não há requisito de copiar ou preservar dados e catálogos anteriores na solução.
-Essa dispensa não exige apagar volumes antigos para executar o planejamento.
-
-- Planejamento e execução rastreados em TASK-0003 a TASK-0009, em `.agents/tasks/`.
-- Preservar Prefect, DuckDB, Iceberg e regras de negócio dos pipelines existentes.
-  Remover MinIO Server, Lakekeeper e seus bootstraps do caminho padrão; não construir
-  reconciliação, importação ou compatibilidade de catálogo antigo.
-- Manter a topologia local de uma máquina em Docker; não introduzir cluster ou
-  promessas de alta disponibilidade que essa topologia não oferece.
-- RustFS e Polaris terão persistência própria e vazia. Não montar diretório interno
-  MinIO no RustFS nem reaproveitar banco Lakekeeper como backend Polaris.
-- Usar configuração S3 explícita (endpoint, credenciais, região, TLS e path-style),
-  padrão apontando para RustFS; variáveis antigas MINIO_* não são contrato obrigatório.
-- DuckDB escreve Prata/Ouro pelo REST Polaris; Trino consulta as tabelas pelo mesmo
-  catálogo e lê os objetos no RustFS. Consumidores recebem identidade SQL sem
-  credenciais S3 e só acessam Ouro. Separar escritor, leitor e bootstrap administrativo.
-- Provisionamento explícito cria buckets, catálogo, namespaces, identidades e
-  permissões na instalação; é idempotente e não participa do startup diário.
-- TASK-0003 fixa versões, autenticação e contratos; TASK-0004 adapta código;
-  TASK-0005 provisiona a base; TASK-0006 valida flows; TASK-0007 registra decisão;
-  TASK-0008 entrega Trino; TASK-0009 define produto Ouro e valida consumo completo.
-- Só concluir com execução real de flows completos, reprocessamento sem duplicação,
-  persistência após reinicialização e consultas/permissões SQL comprovadas.
-
-O projeto segue a arquitetura medalhão:
-
-```text
-Fonte de dados
-    |
-    v
-Bronze no RustFS
-    |  arquivos JSON, CSV e ZIP recebidos das fontes
-    v
-Prata no Iceberg
-    |  dados tratados, tipados, particionados e versionados
-    v
-Ouro no Iceberg
-       tabelas agregadas destinadas a APIs, dashboards e usuários finais
-    |
-    v
-ClickHouse (SQL sobre Iceberg; integração em validação na TASK-0025)
-```
+TASK-0003 a TASK-0025 registram arquiteturas anteriores com catálogos Iceberg e
+engines SQL. Essas decisões estão supersedidas por TASK-0043 e não definem
+configuração, dependência ou serviço obrigatório na operação atual.
 
 ## Organização do código
 
@@ -156,7 +91,7 @@ Uma decisão arquitetural não pode ser transferida implicitamente ao desenvolvi
 - Consome a Bronze e aplica schema, tipos, nomes e regras de qualidade explícitos.
 - Trata mudanças de contrato e dados inválidos como falhas identificáveis.
 - Usa particionamento alinhado aos filtros e reprocessamentos frequentes.
-- Publica no Iceberg de forma transacional e versionada.
+- Publica no RustFS como Parquet, substituindo somente o recorte lógico processado.
 
 ### Ouro
 
@@ -189,12 +124,13 @@ Uma decisão arquitetural não pode ser transferida implicitamente ao desenvolvi
 - Alterações de concorrência, particionamento ou recursos exigem justificativa baseada em volume, latência, disponibilidade ou custo.
 - Healthchecks devem representar prontidão real do serviço.
 
-### Manutenção de particionamento Iceberg
+### Particionamento Parquet
 
-- Alterações de particionamento de tabelas Iceberg devem ser executadas por flow administrativo dedicado, fora dos flows de domínio.
-- O procedimento padrão cria uma nova tabela com o novo particionamento, copia todos os dados da tabela anterior, valida a contagem de registros e só então promove a nova tabela para o nome oficial.
-- A tabela anterior não deve ser apagada durante a migração. Ela deve ser renomeada com sufixo de desativação e marcada com propriedades Iceberg de depreciação, preservando os dados para auditoria e rollback operacional.
-- Tabelas desativadas permanecem no mesmo warehouse Iceberg. Criar outro bucket ou warehouse para desativação exige nova decisão arquitetural, pois altera infraestrutura, catálogo e operação.
+- Partições seguem os recortes de reprocessamento definidos pelo flow.
+- Cada execução substitui o arquivo do recorte explícito, preservando os demais.
+- Não remover objetos antigos fora do recorte processado.
+- Alterações no formato ou no caminho devem considerar os objetos preexistentes e
+  registrar claramente qualquer incompatibilidade de leitura.
 
 ## Configuração e segurança
 
@@ -208,12 +144,13 @@ Uma decisão arquitetural não pode ser transferida implicitamente ao desenvolvi
 ## Tecnologias utilizadas
 
 - Python é a linguagem principal para coleta e transformação.
-- `requests` é usado para APIs, DuckDB para leitura e transformação e Selenium para fontes web que realmente dependam de navegador.
-- RustFS armazena objetos do datalake; Nessie mantém o catálogo REST Iceberg e ClickHouse oferece acesso SQL à Ouro.
-- Apache Iceberg fornece catálogo lógico de tabelas, schemas, snapshots, particionamento e transações.
+- `requests` é usado para APIs, DuckDB para leitura e transformação e Selenium para
+  fontes web que realmente dependam de navegador.
+- RustFS armazena objetos do datalake em interface S3.
+- Parquet é o formato das saídas tratadas e das leituras entre camadas.
 - Prefect define flows, tasks, deployments, estados e agendamentos.
-- Todos os serviços de produção devem ser dockerizados.
-- O ambiente local deve reproduzir a topologia e o comportamento de produção para permitir validações confiáveis.
+- Os serviços da plataforma são dockerizados, e o ambiente local reproduz a
+  topologia de operação.
 
 ## INFORMAÇÕES INDISPENSÁVEIS PARA PLANEJAMENTO
 

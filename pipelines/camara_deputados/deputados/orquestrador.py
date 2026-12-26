@@ -24,7 +24,7 @@ class ConsultaLegislaturas(Pipeline):
         if ano_inicial is not None and ano_inicial > ano_final:
             raise ValueError("ano_inicial não pode ser maior que ano_final")
 
-        self._read_iceberg(
+        self._read_table(
             tabela_origem="legislaturas",
             tabela_destino="_legislaturas_disponiveis",
             camada_origem="prata",
@@ -76,12 +76,12 @@ def executar_pipeline_deputados(
 
     for id_legislatura in ids_legislaturas:
         quantidade = bronze.execute(id_legislatura=id_legislatura)
-        snapshot = prata.execute(id_legislatura=id_legislatura)
+        resultado = prata.execute(id_legislatura=id_legislatura)
         resultados.append(
             {
                 "id_legislatura": id_legislatura,
                 "quantidade_bronze": quantidade,
-                "snapshot_prata": snapshot,
+                "prata": resultado,
             }
         )
 

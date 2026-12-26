@@ -62,12 +62,12 @@ inventar instruções. Registre aqui novas skills/knowledge; não duplicar seus 
 
 ## Contratos do projeto
 
-Arquitetura alvo: Prefect + DuckDB + RustFS (S3) + Iceberg/Nessie + ClickHouse para
-consultas SQL da Ouro. Nessie substitui Polaris/PostgreSQL; ClickHouse substitui Trino.
-Manter dados e volumes existentes; novo warehouse Nessie isolado, sem migração implícita.
-Um flow por vez. Meta de 2GB depende de medição real; limites não provam capacidade.
-Modos e exceções aprovados estão no planning/task; a instrução atual do usuário
-sobre manter serviços ligados prevalece sobre a janela automática histórica.
+Arquitetura alvo: Prefect para orquestração, DuckDB para transformação e RustFS (S3)
+para armazenar Parquet. Nessie, Iceberg e ClickHouse foram removidos do contrato atual.
+Preservar dados e volumes existentes, sem migração ou remoção implícita. Um flow por vez.
+Meta de 2GB depende de medição real; limites não provam capacidade. Modos e exceções
+aprovados estão no planning/task. A instrução atual do usuário sobre manter serviços
+ligados prevalece sobre a janela automática histórica.
 Preserve dados, credenciais, recortes e mudanças preexistentes; sem segredos no Git
 ou logs. Push/publicação apenas com autorização. Não reescrever histórico.
 

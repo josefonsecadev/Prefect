@@ -40,10 +40,10 @@ class PipeOuro(Pipeline):
         ).fetchone()
         if actual != expected:
             raise ValueError("Reconciliação Prata/Ouro falhou")
-        snapshot = self._save_iceberg(
+        resultado = self._save_table(
             tabela_origem="despesas_mensais", tabela_destino="despesas_mensais",
             schema=Info.SCHEMA_OURO, partition=["ano"], replace_by={"ano": year},
         )
-        self.log.info("Ouro publicada: ano=%s lançamentos=%s valor=%s snapshot=%s",
-                      year, total, actual[0], snapshot)
-        return snapshot
+        self.log.info("Ouro publicada: ano=%s lançamentos=%s valor=%s destino=%s",
+                      year, total, actual[0], resultado)
+        return resultado

@@ -2,7 +2,7 @@
 
 ## Identificação
 
-- Status: backlog
+- Status: concluida
 - Categoria: docker
 - Tipo: investigacao
 - Etiquetas: [docker, prefect, clickhouse, nessie, rustfs]
@@ -10,7 +10,7 @@
 - Complexidade: TEM QUE PENSAR
 - Origem: análise solicitada pelo usuário sobre Dockerfile e Compose em 2026-11-07.
 - Criada em: 2026-11-07
-- Atualizada em: 2026-11-07
+- Atualizada em: 2026-12-23
 - Dependências: nenhuma
 
 ## Objetivo e contexto
@@ -46,38 +46,40 @@ cache, reprodutibilidade e dependências realmente necessárias em runtime.
 
 ### E01 — Avaliar e decidir
 
-- Status: backlog
+- Status: concluida
 - Estimativa: 2.500 tokens
 - Premissas da estimativa: análise estática e revisão dos comandos usados pelo projeto.
 - Dependências: nenhuma
 - Arquivos previstos: `Dockerfile`, `docker-compose.yml`, README e esta task.
 - Ações e entrega: comparar alternativas e documentar decisão com critérios observáveis.
 - Validação e evidência esperada: cenários de operação cobertos pela composição proposta.
-- Resultado e evidências obtidas: pendente
+- Resultado e evidências obtidas: `prefect-server` e `prefect-worker` estavam restritos ao profile `processing`, apesar da operação documentada pedir a stack completa. Remover o profile permite que `docker compose up` os inclua por padrão.
 - Branch/commit, quando aplicável: pendente
 
 ### E02 — Aplicar decisão, se justificada
 
-- Status: backlog
+- Status: concluida
 - Estimativa: até 5.000 tokens
 - Premissas da estimativa: mudanças limitadas à estrutura de build/Compose e docs afetadas.
 - Dependências: E01
 - Arquivos previstos: até cinco arquivos.
 - Ações e entrega: implementar decisão e atualizar instruções de operação.
 - Validação e evidência esperada: `docker compose config` e serviços conforme capacidade ambiental disponível.
-- Resultado e evidências obtidas: pendente
+- Resultado e evidências obtidas: `docker compose config -q` passou; `docker compose config --services` lista `prefect-server` e `prefect-worker` no conjunto padrão, junto com RustFS, Nessie e ClickHouse. README atualizado para comandos sem profile.
 - Branch/commit, quando aplicável: pendente
 
 ## Retomada
 
-- Etapa atual/próxima: E01
-- O que já foi feito: Compose usa âncora comum e perfil `processing`; imagem compartilhada por Prefect Server e Worker.
-- Próxima ação concreta: comparar operações reais e custo de separar configurações ou imagens.
+- Etapa atual/próxima: concluída
+- O que já foi feito: decisão de manter um Compose único; serviços Prefect serão iniciados pelo `docker compose up` padrão.
+- Próxima ação concreta: nenhuma
 - Bloqueio e condição de desbloqueio: nenhum
-- Validações pendentes: validação Compose se alterações forem adotadas.
+- Validações pendentes: nenhuma. A validação da configuração não iniciou nem reiniciou containers.
 
 ## Histórico
 
 | Data | Evento, decisão ou mudança de escopo | Evidência/motivo |
 |---|---|---|
 | 2026-11-07 | Tarefa registrada | Solicitação de avaliar estrutura do Dockerfile e Compose |
+| 2026-12-23 | Escopo direcionado à inicialização padrão | Usuário pediu que `docker compose up` inicie também os serviços necessários para executar tasks; Prefect estava no profile `processing` |
+| 2026-12-23 | Alteração concluída e validada | `docker compose config -q` passou e a lista padrão inclui Prefect Server e Worker |
